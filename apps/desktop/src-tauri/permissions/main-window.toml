@@ -77,6 +77,8 @@ permissions = [
   "allow-request-notification-permission",
   "allow-set-dock-badge",
   "allow-frontend-log",
+  "allow-get-autostart",
+  "allow-set-autostart",
   "allow-get-cli-access",
   "allow-set-cli-access",
   "allow-get-cli-status",

@@ -1894,6 +1894,11 @@ export async function mockInvoke(cmd: string, args: Args = {}): Promise<unknown>
       return btoa(`From: demo@example.com\r\nSubject: demo\r\n\r\n(demo raw message)\r\n`);
     case "export_message":
       return undefined;
+    case "get_autostart":
+      return localStorage.getItem("mock-autostart") === "1";
+    case "set_autostart":
+      localStorage.setItem("mock-autostart", args.enabled ? "1" : "0");
+      return !!args.enabled;
     case "get_cli_access":
       return { ...cliAccess, accounts: [...cliAccess.accounts] };
     case "set_cli_access": {

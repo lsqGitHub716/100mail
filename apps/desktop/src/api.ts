@@ -136,6 +136,9 @@ export const syncAddressBooks = (force: boolean) => call<number>("sync_address_b
 // ---------------------------------------------------------------------------
 export const getSettings = () => call<Settings>("get_settings");
 export const setSettings = (settings: Settings) => call<Settings>("set_settings", { settings });
+/** 开机启动：状态以系统为准，不存在设置里 */
+export const getAutostart = () => call<boolean>("get_autostart");
+export const setAutostart = (enabled: boolean) => call<boolean>("set_autostart", { enabled });
 
 // ---------------------------------------------------------------------------
 // 命令行（第 36 节，设置 → AI 智能体）

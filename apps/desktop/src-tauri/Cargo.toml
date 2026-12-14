@@ -1,6 +1,6 @@
 [package]
 name = "mail100-desktop"
-version = "0.1.24"
+version = "0.1.25"
 description = "100mail (百邮): open-source, local-first email client for macOS (Tauri 2 shell)"
 authors = ["100mail"]
 license = "AGPL-3.0-only"
@@ -24,6 +24,8 @@ tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-clipboard-manager = "2"
 tauri-plugin-dialog = "2"
+# 开机启动（设置 → 通用）：macOS 用 LaunchAgent，Windows 写注册表 Run 项
+tauri-plugin-autostart = "2"
 keyring = { version = "3", features = ["apple-native", "windows-native"] }
 base64 = "0.22"
 serde = { version = "1", features = ["derive"] }

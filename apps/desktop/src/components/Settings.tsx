@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Account, Settings } from "../types";
 import { useT } from "../context";
 import type { TranslationKey } from "../i18n";
-import { ensureNotificationPermission, openLink, removeAccount, setAccountEnabled, updateAccount } from "../api";
+import { ensureNotificationPermission, getAutostart, openLink, setAutostart, removeAccount, setAccountEnabled, updateAccount } from "../api";
 import { getVersion } from "@tauri-apps/api/app";
 import { Icon } from "./Icon";
 import { BlocklistTab } from "./BlocklistTab";
@@ -342,6 +342,7 @@ function GeneralTab({ settings, onChange }: { settings: Settings; onChange: (s: 
       <Row label={t("senderIconsLabel")} hint={t("senderIconsHint")}>
         <Toggle on={settings.showSenderIcons} onChange={(v) => set("showSenderIcons", v)} />
       </Row>
+      <AutostartRow />
       <Row label={t("autoCheckUpdateLabel")} hint={t("autoCheckUpdateHint")}>
         <Toggle on={settings.autoCheckUpdate !== false} onChange={(v) => set("autoCheckUpdate", v)} />
       </Row>
@@ -372,6 +373,32 @@ function GeneralTab({ settings, onChange }: { settings: Settings; onChange: (s: 
         />
       </Row>
     </div>
+  );
+}
+
+/** 开机时打开 100mail：开关读写系统的登录项，开机自动打开时不弹窗口 */
+function AutostartRow() {
+  const { t } = useT();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    getAutostart().then(setOn).catch(() => setOn(false));
+  }, []);
+  return (
+    <Row label={t("autostartLabel")} hint={err || t(IS_WIN ? "autostartHintWin" : "autostartHint")}>
+      <Toggle
+        on={!!on}
+        onChange={async (v) => {
+          setErr("");
+          try {
+            setOn(await setAutostart(v));
+          } catch (e) {
+            setErr(t("autostartFailed", { msg: String(e) }));
+            setOn(await getAutostart().catch(() => false));
+          }
+        }}
+      />
+    </Row>
   );
 }
 

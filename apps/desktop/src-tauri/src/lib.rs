@@ -3,6 +3,7 @@
 mod about;
 mod account_setup;
 mod auth_window;
+mod autostart;
 mod cli;
 mod commands;
 mod first_click;
@@ -61,6 +62,10 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![autostart::ARG]),
+        ))
         // 后台运行：关主窗口（红色按钮 / ⌘W）只是隐藏，继续收信、更新角标和通知；⌘Q 或菜单「退出百邮」才真正退出
         .on_window_event(|window, event| {
             if window.label() != "main" {
@@ -112,6 +117,16 @@ pub fn run() {
                 });
             }
             app.manage(AppState { engine });
+            // 主窗口在 tauri.conf.json 里是隐藏创建的：手动打开时在这里显示；
+            // 开机自动启动（带 --autostart 参数）时不弹窗口，在后台收信，点程序坞/托盘图标再打开
+            if autostart::launched_at_login() {
+                #[cfg(target_os = "macos")]
+                tray::on_main_hidden(&handle);
+                tracing::info!("开机自动启动：主窗口不显示，后台收信");
+            } else if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
             Ok(())
         })
         .on_menu_event(|app, event| menu::on_event(app, event.id().as_ref()))
@@ -190,6 +205,8 @@ pub fn run() {
             commands::request_notification_permission,
             commands::set_dock_badge,
             commands::frontend_log,
+            autostart::get_autostart,
+            autostart::set_autostart,
             cli::get_cli_access,
             cli::set_cli_access,
             cli::get_cli_status,
