@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useExclusivePopup } from "../popups";
 import type { Account, Folder, FolderRole, MailboxRef } from "../types";
 import { useT } from "../context";
+import { IS_WIN } from "../platform";
 import { Icon, type IconName } from "./Icon";
 import { NewFolderDialog } from "./NewFolderDialog";
 import { tipAttrs } from "./Tooltip";
@@ -254,6 +255,13 @@ export function Sidebar(props: Props) {
       )}
       <div className="sidebar-top drag-host">
         <div className="drag-strip" data-tauri-drag-region aria-hidden="true" />
+        {/* Windows 没有系统标题栏（LHZP-3613）：macOS 放交通灯的这块显示百邮图标和名字；点上去照样能拖动窗口 */}
+        {IS_WIN && (
+          <span className="win-brand">
+            <img src="/logo.svg" alt="" width={20} height={20} />
+            <span className="win-brand-name">{t("appName")}</span>
+          </span>
+        )}
         <span className="grow" />
         <button className="icon-btn side-ico" onClick={props.onSync} {...tipAttrs(t("syncNow"))}>
           <span className={spinning ? "sync-spin" : undefined} style={{ display: "inline-flex" }}>
